@@ -18,7 +18,7 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p _site/data && cp -r index.html guide.html src _site/ && cp data/campus.json _site/data/
+      - run: mkdir -p _site/data && cp -r index.html guide.html src _site/ && cp data/campus.json data/far.json data/detail.json _site/data/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
