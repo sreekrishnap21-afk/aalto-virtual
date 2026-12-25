@@ -9,5 +9,6 @@
   },
   "devDependencies": {
     "three": "0.187.0"
-  }
+  },
+  "license": "MIT"
 }

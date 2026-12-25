@@ -69,4 +69,6 @@ To correct a building's colour, facade style or height, edit the `OV` table in `
 
 Inspired by [Caltech Explorer](https://github.com/Robertboy18/caltech-explorer). That repository had no licence file when this was written, so none of its code or assets are used here.
 
-This project has no licence yet. Add one before inviting contributions.
+## Licence
+
+Code: [MIT](LICENSE). The files in `data/` are not covered by it: map data stays under ODbL 1.0, and terrain and temperature data keep the terms listed under Sources.
