@@ -21,7 +21,7 @@ export class Sky {
       #include <colorspace_fragment>
       }` });
     const o = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 20), m); o.frustumCulled = false; o.renderOrder = -1; scene.add(o);
-    this.sunL = new THREE.DirectionalLight('#fff', 3); this.sunL.castShadow = q.shadow > 0; const s = this.sunL.shadow; s.mapSize.set(q.shadow || 512, q.shadow || 512); Object.assign(s.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 10, far: 500 }); s.bias = -.0006; s.normalBias = .5; scene.add(this.sunL, this.sunL.target);
+    this.sunL = new THREE.DirectionalLight('#fff', 3); this.sunL.castShadow = q.shadow > 0; const s = this.sunL.shadow; s.mapSize.set(q.shadow || 512, q.shadow || 512); Object.assign(s.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 10, far: 500 }); s.bias = -.0006; s.normalBias = .5; s.radius = 1.6; scene.add(this.sunL, this.sunL.target);
     this.hemi = new THREE.HemisphereLight('#bcd8f0', '#6b6a4c', 1.4); scene.add(this.hemi);
     // snowfall / falling leaves around the camera
     const n = 1400, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = Math.random(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9);
@@ -32,11 +32,11 @@ export class Sky {
     U.uNight.value = night; const wint = st.snow, warm = st.gold * .5;
     const top = mix(mix(C('#070d20'), C('#2f5a96'), ss(-10, 2, e)), mix(C('#2e74bd'), C('#7fa8c9'), wint * .6), day), hor = mix(mix(C('#141f38'), C('#8a7f9b'), ss(-9, 0, e)), mix(C('#bcd9ec'), C('#d9e4ee'), wint), day);
     hor.lerp(C('#f2b98c'), low * .55); this.u.top.value.copy(top); this.u.hor.value.copy(hor); this.u.ga.value = low * 1.1 + day * .12; this.u.glow.value.set(e < 2 ? '#ff7a4a' : '#ffbf80'); this.u.cloud.value = W.cloud + .08; const gr = 1 - W.sun, grey = mix(C('#1a1e28'), C('#a9b2ba'), day); top.lerp(grey, gr * .72); hor.lerp(grey, gr * .55); this.u.top.value.copy(top); this.u.hor.value.copy(hor); this.u.ga.value *= W.sun;
-    U.uSky.value.copy(top).lerp(hor, .55); this.scene.fog.color.copy(hor).lerp(top, .12); this.scene.fog.near = lerp(260, 120, wint); this.scene.fog.far = lerp(1700, 1250, wint) * (.12 + .88 * W.vis); this.scene.fog.near *= W.vis * W.vis;
+    U.uSky.value.copy(top).lerp(hor, .55); this.scene.fog.color.copy(hor).lerp(top, .12); this.scene.fog.near = lerp(320, 160, wint); this.scene.fog.far = lerp(5600, 4200, wint) * Math.pow(.2 + .8 * W.vis, 2); this.scene.fog.near *= W.vis * W.vis;
     const moon = e < -4, d = moon ? new THREE.Vector3(-.45, .62, .5).normalize() : new THREE.Vector3(...s.dir); if (!moon) d.y = Math.max(d.y, .045); d.normalize(); U.uSun.value.set(...s.dir); 
-    const c = moon ? C('#a9bce0') : mix(C('#ff8a4a'), C('#fff3e0'), ss(0, 24, e)), I = moon ? .5 : 3.1 * ss(-3.5, 14, e) * W.sun + .001; this.sunL.color.copy(c); this.sunL.intensity = I; U.uSunC.value.copy(c).multiplyScalar(moon ? .15 : I / 3.2);
+    const c = moon ? C('#a9bce0') : mix(C('#ff8a4a'), C('#fff3e0'), ss(0, 24, e)), I = moon ? .5 : 3.55 * ss(-3.5, 14, e) * W.sun + .001; this.sunL.color.copy(c); this.sunL.intensity = I; U.uSunC.value.copy(c).multiplyScalar(moon ? .15 : I / 3.2);
     this.sunL.position.copy(focus).addScaledVector(d, 220); this.sunL.target.position.copy(focus);
-    this.hemi.color.copy(mix(C('#77819c'), mix(C('#c4dcf2'), C('#e5eefc'), wint), day)); this.hemi.groundColor.copy(mix(C('#3a3a40'), mix(C('#a39a7c'), C('#c9d0da'), wint), day)); this.hemi.intensity = lerp(.95, 2.3, day) + wint * .15;
+    this.hemi.color.copy(mix(C('#77819c'), mix(C('#c4dcf2'), C('#e5eefc'), wint), day)); this.hemi.groundColor.copy(mix(C('#3a3a40'), mix(C('#a39a7c'), C('#c9d0da'), wint), day)); this.hemi.intensity = lerp(.95, 1.95, day) + wint * .15;
     renderer.toneMappingExposure = lerp(1.35, 1, day); this.fu.amt.value = W.snow;
     if (this.gl) this.gl.value.copy(this.hemi.color).multiplyScalar(this.hemi.intensity / 3.1).add(new THREE.Color().copy(c).multiplyScalar(I * Math.max(.15, d.y) / 3.1));
     return { el: e, night };

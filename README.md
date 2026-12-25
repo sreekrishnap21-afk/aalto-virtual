@@ -89,6 +89,10 @@ To correct a building's colour, facade style or height, edit the `OV` table in `
 
 Inspired by [Caltech Explorer](https://github.com/Robertboy18/caltech-explorer). That repository had no licence file when this was written, so none of its code or assets are used here.
 
+## Surroundings
+
+`src/scenery.js` draws everything around and between the campus buildings: the neighbouring shores and about 900 larger buildings (`data/far.json`), kerbs, marked crossings, hedges, walls, fences and bike racks (`data/detail.json`), and rooftop equipment. Shorelines, buildings and street furniture come from OpenStreetMap; rebuild them with `python3 tools/build_far.py` and `python3 tools/build_detail.py`. Distant trees, parked bikes and rooftop units are placed by the code, not surveyed. The one mapped solar roof is Maarintalo.
+
 ## Licence
 
 Code: [MIT](LICENSE). The files in `data/` are not covered by it: map data stays under ODbL 1.0, and terrain and temperature data keep the terms listed under Sources.
