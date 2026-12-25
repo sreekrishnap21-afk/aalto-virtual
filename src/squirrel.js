@@ -22,6 +22,7 @@ export class Squirrel {
     const sh = new THREE.Shape([[0, .28], [.82, .42], [.62, .02], [.72, -.42], [0, -.3]].map(a => new THREE.Vector2(...a))), mg = new THREE.ShapeGeometry(sh); this.wing = [-1, 1].map(s => { const m = new THREE.Mesh(mg, new THREE.MeshLambertMaterial({ color: '#c9c1b6', side: THREE.DoubleSide })); m.position.set(s * .12, .72, -.06); m.scale.x = s; m.castShadow = true; b.add(m); return m; });
     this.t = 0; this.pose('walk', 0, 0, 0, 1);
   }
+  patches(v) { if (!v || this.pt) return; this.pt = 1; const m = new THREE.Mesh(mergeColored([['#6a3b8f', -.08, .52, .272], ['#1f9d6b', .02, .39, .285], ['#f08bb4', .27, .47, -.02]].map(([c, x, y, z]) => [cyl(.05, .05, .02, 10), c, rot(x, y, z, Math.PI / 2, 0, -x * 3)])), new THREE.MeshLambertMaterial({ vertexColors: true })); this.body.add(m); }
   color(c) { this.suit.color.set(c); this.suitVC.color.set(c); this.suitVC.vertexColors = false; this.suitVC.needsUpdate = true; }
   pose(mode, sp, dt, vy, k = Math.min(1, dt * 9)) {
     this.t += dt * (mode === 'walk' ? 3 + sp * 1.9 : 6); const S = Math.sin(this.t), mv = Math.min(1, sp / 3), L = (o, p, v) => { o[p] += (v - o[p]) * k; };

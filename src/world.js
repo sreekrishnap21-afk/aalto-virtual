@@ -4,13 +4,13 @@ import { mergeColored, box, cyl, cone, ico, mat4, prng, cards, leafTex } from '.
 // Shared uniforms: one write per frame drives the whole campus through the year.
 export const U = {
   uSnow: { value: 0 }, uLeaf: { value: 1 }, uGold: { value: 0 }, uGreen: { value: 1 }, uLitter: { value: 0 }, uIce: { value: 0 },
-  uNight: { value: 0 }, uTime: { value: 0 }, uSky: { value: new THREE.Color('#9cc3e0') }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() },
+  uNight: { value: 0 }, uWet: { value: 0 }, uTime: { value: 0 }, uSky: { value: new THREE.Color('#9cc3e0') }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() },
 };
 const NOISE = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.55+vn(p*2.13+7.)*.28+vn(p*4.31+3.)*.17;}`;
-const UDEF = 'uniform float uSnow,uLeaf,uGold,uGreen,uLitter,uIce,uNight,uTime;uniform vec3 uSky,uSun,uSunC;';
+const UDEF = 'uniform float uWet,uSnow,uLeaf,uGold,uGreen,uLitter,uIce,uNight,uTime;uniform vec3 uSky,uSun,uSunC;';
 export function patch(mat, { vPars = '', vMain = '', fPars = '', fColor = '', fEmit = '', uniforms = {} }) {
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, uniforms);
@@ -46,6 +46,7 @@ export class World {
     const a = i | 0, b = j | 0, u = i - a, v = j - b, k = a * N + b;
     return (G[k] * (1 - u) * (1 - v) + G[k + N] * u * (1 - v) + G[k + 1] * (1 - u) * v + G[k + N + 1] * u * v) / 100;
   }
+  paved(x, z) { if (!this.pm1) { const c = document.createElement('canvas'); c.width = c.height = 900; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(this.m1, 0, 0, 900, 900); this.pm1 = g.getImageData(0, 0, 900, 900).data; } const i = ((z + 900) / 2 | 0) * 900 + ((x + 900) / 2 | 0); return this.pm1[i * 4] + this.pm1[i * 4 + 1] + this.pm1[i * 4 + 2] > 110; }
   roofAt(x, z) { const i = Math.floor(z + this.S), j = Math.floor(x + this.S); return i < 0 || j < 0 || i >= this.R || j >= this.R ? -99 : this.roof[i * this.R + j]; }
   // Height you would stand on at (x,z) when you are at height y; water returns its surface (or ice).
   surface(x, z, y = 1e9) {
@@ -125,6 +126,7 @@ export class World {
       float hard=max(as,pv),sn=smoothstep(.0,.35,uSnow*1.35-f2*.55-hard*.62-gr*.2-smoothstep(.96,.80,vWN.y)*.3);
       vec3 snowc=vec3(.86,.905,.97)*(.95+f3*.07);snowc=mix(snowc,vec3(.60,.61,.63),hard*.55);
       col=mix(col,snowc,sn);
+      float pud=uWet*smoothstep(.5,.72,fbm(vW.xz*.22))*max(as,pv);col*=1.-uWet*.32*(1.-sn);col=mix(col,uSky*.55,pud*.5*(1.-sn));
       diffuseColor.rgb=col;`,
     });
     for (let ci = 0; ci < C; ci++) for (let cj = 0; cj < C; cj++) {
@@ -192,7 +194,7 @@ export class World {
   }
 
   buildings() {
-    const STY = { blank: 0, ribbon: 1, punched: 2, glass: 3, fins: 4, copper: 5, wood: 6, concrete: 7, brick: 8, smokki: 9 };
+    const STY = { blank: 0, ribbon: 1, punched: 2, glass: 3, fins: 4, copper: 5, wood: 6, concrete: 7, brick: 8, smokki: 9, vslit: 10, print: 11, marsio: 12, kide: 13, aalto: 14, link: 15 };
     const P = [], N = [], C = [], F = [], E = []; const col = new THREE.Color();
     const push = (p, n, c, f, e) => { P.push(...p); N.push(...n); C.push(c.r, c.g, c.b); F.push(...f); E.push(...e); };
     this.info = [];
@@ -233,7 +235,7 @@ export class World {
         if(st>19.){float t=fbm(vW.xz*.35);bc*=.8+t*.4;vec2 s=abs(fract(vW.xz/6.)-.5);bc*=1.-.12*smoothstep(.48,.5,max(s.x,s.y))*nr;}
         else{
           float fh=3.45,fl=floor(vF.y/fh),f=fract(vF.y/fh),L=vE.x,H=vE.y;bool ok=vF.y<floor((H+.25)/fh)*fh&&vF.y>0.;
-          float cw=st==2.?2.9:st==4.?1.1:1.55,n=max(1.,floor(L/cw)),cx=vF.x/L*n,ci=floor(cx),x=fract(cx),id=h21(vec2(ci+fl*31.,floor(vF.w*997.+.5)*.37+st));vec3 avg=mix(bc,uSky*.42,st==3.?.72:st==4.?.5:st==1.||st==9.?.34:st==2.?.16:.05);
+          float cw=st==2.?2.9:st==4.?1.1:st==10.?1.5:st==11.?1.45:st==12.?2.1:st==13.?2.05:1.55,n=max(1.,floor(L/cw)),cx=vF.x/L*n,ci=floor(cx),x=fract(cx),id=h21(vec2(ci+fl*31.,floor(vF.w*997.+.5)*.37+st));vec3 avg=mix(bc,uSky*.42,st==3.?.72:st==4.?.5:st==1.||st==9.?.34:st==2.?.16:st==10.?.2:st==11.?.45:st==12.?.45:st==13.?.42:st==15.?.8:.05);if(st==11.&&vF.y>4.3)avg=vec3(.62,.70,.68);if(st==12.&&H-vF.y<3.6)avg=vec3(.10,.085,.075);
           float fr=.06;
           if(st==1.||st==9.){bc*=.9+.2*vn(vec2(vF.x*4.,vF.y*13.));if(ok&&L>3.2&&vF.x>.7&&vF.x<L-.7&&f>.3&&f<.78){win=1.;float m=step(x,fr)+step(1.-fr,x)+step(f,.33)+step(.755,f);if(m>.5){win=0.;bc=vec3(.80,.78,.73);}}
             if(st==9.&&vF.y>H-.7)bc=vec3(.13);}
@@ -244,6 +246,12 @@ export class World {
           else if(st==6.){bc*=.8+.35*h21(vec2(floor(vF.x/.16),3.));if(ok&&L>3.&&x>.25&&x<.75&&f>.35&&f<.72)win=1.;}
           else if(st==7.){float s=fract(vF.y/.5);bc*=.88+.2*fbm(vec2(vF.x*.7,vF.y*.7))-.12*step(.94,s);}
           else if(st==8.||st==0.){bc*=.86+.28*vn(vec2(vF.x*4.,vF.y*13.));}
+          else if(st==10.){bc*=.88+.24*vn(vec2(vF.x*4.,vF.y*13.));float g=(vF.y-.7)/4.3,gf=fract(g);if(vF.y>.7&&g<floor((H-.7)/4.3)&&gf>.07&&gf<.9&&abs(x-.5)<.17){win=1.;if(abs(x-.5)<.02||abs(x-.5)>.155){win=0.;bc=vec3(.12);}}}
+          else if(st==11.){if(vF.y<4.3){bc*=.88+.24*vn(vec2(vF.x*4.,vF.y*13.));if(x>.3&&vF.y>.35&&vF.y<3.8)win=1.;}else{float cu=vn(vec2(vF.x*2.6,3.));vec3 pn=mix(vec3(.60,.73,.68),vec3(.84,.88,.87),.35+.65*cu);vec2 pd=fract(vec2(vF.x*4.+floor(vF.y*7.)*.5,vF.y*7.))-.5;pn=mix(pn,vec3(.95),smoothstep(.36,.26,length(pd*vec2(1.,.75)))*nr*.7);bc=mix(pn,uSky*.8,.22);if(x<.03||fract((vF.y-4.3)/3.)<.03||vF.y>H-.25)bc=vec3(.22,.24,.25);glow=uNight*.28;}}
+          else if(st==12.){float t=H-vF.y;if(t<3.6){float s=fract(vF.x/.42);bc=vec3(.115,.095,.085)*(.55+.9*step(.45,s));if(t>1.9&&t<3.3&&s>.5&&s<.92&&fract(vF.x/2.52)>.3)bc=vec3(.55,.56,.52);}else{bc*=.86+.26*vn(vec2(vF.x*4.,vF.y*13.));if(x>.38&&vF.y>.25&&t>4.3){win=1.;if(x<.41||x>.985||abs(x-.69)<.012){win=0.;bc=vec3(.09);}}}}
+          else if(st==13.){float g=fract(vF.y/4.);bc*=.88+.24*vn(vec2(vF.x*4.,vF.y*13.));if(x>.17&&x<.86&&g>.2&&g<.86&&vF.y<H-.5){win=1.;if(abs(x-.52)<.015||x<.19||x>.84){win=0.;bc=vec3(.1);}}}
+          else if(st==14.){bc*=.87+.26*vn(vec2(vF.x*4.,vF.y*13.));bool lg=L>28.;if(lg&&vF.x>1.&&vF.x<L-1.&&((vF.y>1.&&vF.y<2.9)||(vF.y>5.6&&vF.y<7.2))){win=1.;if(x<.06){win=0.;bc=vec3(.10,.11,.10);}}else if(!lg&&L>7.&&id>.8&&f>.34&&f<.66&&x>.1&&x<.9&&fl<2.)win=1.;}
+          else if(st==15.){win=1.;if(x<.035||f<.05||vF.y>H-.8){win=0.;bc=vec3(.075,.078,.08);}}
           if(win>.5){vec3 V=normalize(cameraPosition-vW);float fr2=.18+.72*pow(1.-abs(dot(V,normalize(vWN))),3.);vec3 rf=uSky*(.75+.35*vn(vec2(vW.x+vW.z,vW.y)*.12));bc=mix(vec3(.05,.065,.075),rf,fr2)*(.85+.3*id);
             glow=step(id,.42)*uNight;}
           bc=mix(bc,avg*(.93+.14*id),smoothstep(.22,.75,fwidth(cx)+fwidth(vF.y)*.35));bc*=.72+.28*smoothstep(0.,1.6,vF.y);

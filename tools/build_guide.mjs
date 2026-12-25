@@ -4,7 +4,7 @@ import { PLACES, LABS, EVENT_TEXT } from '../src/places.js';
 import { howto } from '../src/howto.js';
 import { EVENTS, label } from '../src/season.js';
 const e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const DO = { cryo: 'Put five cooling steps in order to take a refrigerator from room temperature to the laboratory’s 1999 record of 100 picokelvin.', quantum: 'Build a small simulated two-qubit circuit and entangle the qubits. VTT and IQM’s 50-qubit computer is housed in Micronova.', ice: 'Steer a model icebreaker across the 40 by 40 metre tank.', design: 'Choose guild overalls and see how birch becomes Ioncell fabric.', sound: 'Compare a clap in Finland’s largest anechoic chamber with one in a stone hall. Background noise measures about −2 decibels.', sauna: 'Throw water on the stove, then dip in the sea.' };
+const DO = { cryo: 'Put five cooling steps in order to take a refrigerator from room temperature to the laboratory’s 1999 record of 100 picokelvin.', quantum: 'Build a small simulated two-qubit circuit and entangle the qubits. VTT and IQM’s 50-qubit computer is housed in Micronova.', ice: 'Steer a model icebreaker across the 40 by 40 metre tank.', design: 'Choose guild overalls and see how birch becomes Ioncell fabric.', sound: 'Compare a clap in Finland’s largest anechoic chamber with one in a stone hall. Background noise measures about −2 decibels.', sauna: 'Throw water on the stove, then dip in the sea.', books: 'A white hall with round roof lights. Find three lost books between the shelves and return them to the desk.', hall: 'A cave-like hall of pine and boulders. Light all seven fireplaces.', guild: 'Sofas, board games, coffee and a wall of overall patches.', sitsit: 'A seated dinner at long tables with songs. Raise your glass on the beat.' };
 const sec = (t, a) => `<h2>${t}</h2>\n` + a.map(([h, p, s]) => `<section><h3>${e(h)}</h3><p>${e(p)}</p>${s ? `<p class="s">Sources: ${e(s)}</p>` : ''}</section>`).join('\n');
 writeFileSync(new URL('../guide.html', import.meta.url), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Otaniemi Explorer text guide</title>
@@ -15,7 +15,7 @@ writeFileSync(new URL('../guide.html', import.meta.url), `<!DOCTYPE html>
 <h2>How to play</h2>
 ${howto()}
 ${sec('Places', PLACES.map(p => [p[1], p[4], p[5]]))}
-${sec('Labs and sauna', LABS.map(l => [l[1], DO[l[0]]]))}
+${sec('Indoors', LABS.map(l => [l[1], DO[l[0]]]))}
 ${sec('The year', EVENTS.map(v => [EVENT_TEXT[v.id][0] + ', ' + label(v.d), EVENT_TEXT[v.id][1]]))}
 <p class="s">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p></main></body></html>
 `);

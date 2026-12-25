@@ -3,8 +3,8 @@ import { mergeColored, box, cyl, cone, sph, ico, mat4, rot, prng, textTex } from
 import { GUILDS } from './people.js';
 const VC = () => new THREE.MeshLambertMaterial({ vertexColors: true }), ST = (c, m = .9, r = .3) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r });
 // Each room is its own small scene. Layouts are illustrative, not surveyed floor plans.
-class Room {
-  constructor(app, o) { this.app = app; Object.assign(this, { w: 24, d: 18, h: 8, floor: '#8b8d8f', wall: '#e4e4e0', bg: '#c9ced2', light: 1 }, o); const s = this.scene = new THREE.Scene(); s.background = new THREE.Color(this.bg); s.environment = app.env; this.obs = []; this.stations = []; this.spawn = [0, this.d / 2 - 2, Math.PI];
+export class Room {
+  constructor(app, o) { this.app = app; Object.assign(this, { w: 24, d: 18, h: 8, floor: '#8b8d8f', wall: '#e4e4e0', bg: '#c9ced2', light: 1 }, o); const s = this.scene = new THREE.Scene(); s.background = new THREE.Color(this.bg); s.environment = app.env; this.obs = []; this.stations = []; this.spawn = [0, this.d / 2 - Math.min(5, this.d * .3), Math.PI];
     s.add(new THREE.HemisphereLight('#ffffff', '#8c8478', 2.3 * this.light)); const k = new THREE.DirectionalLight('#fff4e4', 1.9 * this.light); k.position.set(6, 14, 9); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 60 }); k.shadow.bias = -.001; s.add(k); this.key = k;
     if (!o.bare) { const { w, d, h } = this; this.add([[box(w, .2, d), this.floor, mat4(0, -.1, 0)], [box(w, h, .2), this.wall, mat4(0, h / 2, -d / 2)], [box(.2, h, d), this.wall, mat4(-w / 2, h / 2, 0)], [box(.2, h, d), this.wall, mat4(w / 2, h / 2, 0)]]); const door = this.add([[box(3.2, 3, .1), '#2a2c2e', mat4(0, 1.5, d / 2)], [box(2.8, 2.7, .12), '#bcd3da', mat4(0, 1.4, d / 2)]]); door.castShadow = false; this.stations.push({ x: 0, z: d / 2 - .8, r: 1.5, t: 'Go outside', f: () => app.leave() }); } }
   add(l, m = VC(), x = 0, y = 0, z = 0) { const o = new THREE.Mesh(mergeColored(l), m); o.castShadow = o.receiveShadow = true; o.position.set(x, y, z); this.scene.add(o); return o; }

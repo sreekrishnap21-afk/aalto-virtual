@@ -85,9 +85,9 @@ def gy(x,z):
     return (G[a,b]*(1-u)*(1-v)+G[a+1,b]*u*(1-v)+G[a,b+1]*(1-u)*v+G[a+1,b+1]*u*v)
 # --- buildings ------------------------------------------------------------
 OV={ # name: (style, colour, height override)
- 'Kandidaattikeskus':('ribbon','#b05c43',11.5),'Aalto-yliopisto Harald Herlin -oppimiskeskus':('ribbon','#b25d44',10),
+ 'Kandidaattikeskus':('ribbon','#b05c43',11.5),'Aalto-yliopisto Harald Herlin -oppimiskeskus':('aalto','#b25d44',10),
  'Väre':('fins','#a05a46',None),'Kauppakorkeakoulu':('fins','#a6604b',None),'A Bloc':('glass','#7d4335',None),
- 'Marsio':('fins','#b76049',None),'Kide':('punched','#ab604d',None),'Dipoli':('copper','#4d5a4e',None),
+ 'Marsio':('marsio','#b76049',None),'Kide':('kide','#c07a58',12.6),'Dipoli':('copper','#4d5a4e',None),
  'Servin mökki':('smokki','#a65a42',4.2),'Rantasauna':('wood','#6b4a36',4.6),'Otaniemen kappeli':('brick','#a34f38',7),
  'Otaniemen vesitorni':('concrete','#b3aea3',None),'Tietotekniikan talo':('ribbon','#b05f48',None),
  'Nanotalo':('ribbon','#b4664e',11),'Aalto VTT Micronova':('glass','#8b9397',None),
@@ -121,6 +121,8 @@ src=[(i,t,poly(p)) for i,t,p in W if 'building' in t and not under(t)]
 for i,t,ou,inn in R:
     if 'building' in t:
         for r in ou: src.append((i,t,poly(r,inn)))
+src=[a for a in src if a[0]!=402618642]                 # parent outline over Vare, School of Business and A Bloc
+src.sort(key=lambda a:a[2].area if a[2] else 0)       # smallest building claims its parts first
 def flat(q): return [[round(v,1) for xy in r.coords[:-1] for v in xy] for r in [q.exterior,*q.interiors]]
 AMFI={1042625817,1573287436,1573287437,1573287438,26390331}
 for i,t,q in src:
@@ -136,6 +138,7 @@ for i,t,q in src:
     elif t.get('building:colour','').startswith('#'): col=t['building:colour']
     h=ovh or height(t,dh)
     if k=='yes' and q.area>400 and 'building:levels' not in t: h=9
+    if k=='yes' and q.area<70: st,col,h='link','#3a3f42',2.9
     roof=k in('roof','canopy','carport')
     sol=[]; cov=[]
     for j in tree.query(q):
@@ -157,6 +160,27 @@ for i,t,q in src:
         if c.startswith('#') and nm not in('Dipoli',): pc=c
         if known or pb: 
             sol.append({'r':flat(pq),'h':round(ph,1),'b':round(pb,1),'s':ps,'c':pc}); cov.append(pq if pb==0 else pq.buffer(-.01))
+    if nm in('Väre','Kauppakorkeakoulu','A Bloc'):   # brick towers, printed-glass boxes and dark glass links; which is which is partly a guess
+        sol=[];cov=[]
+        for pi,pt,pq in parts:
+            if pq.intersection(q).area<.6*pq.area or pq.area<20: continue
+            lv=num(pt,'building:levels'); big=pq.area>700
+            if lv==2 or big or pt.get('building:material')=='glass': continue
+            elif pi in(815467162,815467141,815467145,815467150,815467156,815467159,815467163): s1,c1,h1='print','#a65a45',13.4
+            else: s1,c1,h1='vslit','#a65a45',15.2 if lv==3 else 13.8
+            sol.append({'r':flat(pq),'h':h1,'b':0,'s':s1,'c':c1}); cov.append(pq)
+        rest=q.difference(unary_union(cov).buffer(.05))
+        for g1 in getattr(rest,'geoms',[rest]):
+            if g1.geom_type=='Polygon' and g1.area>6: sol.append({'r':flat(g1),'h':8.6,'b':0,'s':'link','c':'#23282b'})
+        cov=[q]
+    if nm=='Marsio':
+        for s1 in sol: s1['h']=15 if s1['h']>10 else 10.4
+    if nm=='Kide':
+        r1=q.minimum_rotated_rectangle.intersection(q).buffer(-13); r1=max(getattr(r1,'geoms',[r1]),key=lambda a:a.area)
+        if not r1.is_empty: sol.append({'r':flat(r1),'h':16,'b':0,'s':'blank','c':'#2a2624'})
+    if k in('apartments','residential','yes') and 440<q.centroid.x<620 and -420<q.centroid.y<-190:
+        col='#a65a45'                                   # Teekkarikyla: red brick
+        for s1 in sol: s1['c']=col
     full=unary_union(cov).intersection(q).area/q.area if cov else 0
     if full<.8 or not sol:
         sh=pt_shape=t.get('roof:shape')

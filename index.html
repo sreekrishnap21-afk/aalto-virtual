@@ -37,22 +37,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #yc{display:block;width:100%;height:74px;touch-action:none;cursor:ew-resize;margin-top:4px}
 #hr{display:flex;gap:10px;align-items:center;font-size:14px}#hr input{flex:1;accent-color:var(--r);height:28px;margin:0}#hr b{width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 #act{left:50%;top:62%;transform:translateX(-50%);background:var(--k);box-shadow:0 6px 24px #0005;white-space:nowrap}#act kbd{font:inherit;background:var(--w);color:var(--k);border-radius:5px;padding:1px 8px;margin-right:8px}
-#hint,#score{left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:calc(100vw - 32px)}#hint{top:84px;width:max-content;background:#141415d9;color:#fff;border-radius:10px;padding:8px 16px}#score{top:16px;padding:8px 18px;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+#route{left:16px;top:88px;padding:8px 8px 8px 14px;display:flex;gap:14px;align-items:center;max-width:min(330px,calc(100vw - 180px))}#route small{display:block;color:var(--m);font-size:14px}#route button{min-height:40px}#pact small{display:block;font-weight:400;font-size:14px;opacity:.8}#hint,#score{left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:calc(100vw - 32px)}#hint{top:84px;width:max-content;background:#141415d9;color:#fff;border-radius:10px;padding:8px 16px}#score{top:16px;padding:8px 18px;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
 #pow{left:50%;top:70%;transform:translateX(-50%);width:240px;height:16px;border-radius:8px;background:#141415;border:3px solid var(--w);overflow:hidden}#pow i{display:block;height:100%;background:var(--r)}
 #toast{left:50%;top:138px;transform:translateX(-50%);padding:12px 20px;font-weight:700;background:var(--r);color:#fff;border-radius:12px;transition:opacity .3s;pointer-events:none;text-align:center}
 #stick{left:20px;bottom:90px;width:116px;height:116px;border-radius:50%;background:#fff4;border:2px solid #fff9;touch-action:none}#stick i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:var(--w)}
 #jump{right:20px;bottom:100px;width:76px;height:76px;border-radius:50%;padding:0}
 @media(max-width:1000px){#year{width:auto;left:16px;right:16px;transform:none;bottom:76px}#modes{bottom:12px}}
-@media(max-width:1000px) and (pointer:coarse){#year{bottom:auto;top:auto;bottom:12px;left:12px;right:12px}#modes{bottom:auto;top:72px;left:12px;flex-direction:column}#stick{bottom:190px}#jump{bottom:200px}#mini{width:104px;height:104px}#tools{top:130px}#act{top:54%}}
+@media(max-width:1000px) and (pointer:coarse){#year{bottom:auto;top:auto;bottom:12px;left:12px;right:12px}#route{top:232px;left:12px;max-width:62vw}#modes{bottom:auto;top:72px;left:12px;flex-direction:column}#stick{bottom:190px}#jump{bottom:200px}#mini{width:104px;height:104px}#tools{top:130px}#act{top:54%}}
 @media(max-height:560px){#yc{height:44px}#hr{display:none}#stick{bottom:120px}#jump{bottom:120px}}
 </style>
 <div id="hud" hidden>
 <button id="pts" class="card" aria-label="Fuksi points"><b id="pn">0</b><span>fuksi points<i><u id="pb"></u></i></span></button>
 <canvas id="mini" width="296" height="296" role="button" tabindex="0" aria-label="Open the campus map"></canvas>
-<div id="tools"><button id="bmap">Map</button><button id="bphoto">Photo view</button><button id="bhelp">Help</button></div>
+<div id="tools"><button id="bmap">Map</button><button id="bwalk">Walks</button><button id="bwx">Weather</button><button id="bphoto">Photo view</button><button id="bhelp">Help</button></div>
 <div id="modes" class="card" role="group" aria-label="How to travel"><button data-m="walk" class="on">Walk</button><button data-m="fly">Glide</button><button data-m="bike" id="mb">Bike</button></div>
 <div id="year" class="card"><div id="ylab"><b id="yd"></b><span id="yt"></span><button id="run">Run the year</button></div><canvas id="yc" role="slider" tabindex="0" aria-label="Day of the year" aria-valuemin="1" aria-valuemax="366"></canvas><label id="hr">Time<input id="hour" type="range" min="0" max="23.9" step="0.1"><b id="hl"></b></label></div>
-<button id="act" hidden></button><div id="hint" role="status" hidden></div><div id="score" class="card" hidden></div><div id="pow" hidden><i></i></div><div id="toast" style="opacity:0" role="status"></div>
+<div id="route" class="card" hidden><span><b id="ra"></b><small id="rb"></small></span><button id="rx">End</button></div><button id="act" hidden></button><div id="hint" role="status" hidden></div><div id="score" class="card" hidden></div><div id="pow" hidden><i></i></div><div id="toast" style="opacity:0" role="status"></div>
 <div id="stick" hidden><i></i></div><button id="jump" hidden>Up</button></div>
 
 <style>

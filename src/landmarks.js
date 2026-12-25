@@ -51,14 +51,17 @@ export class Landmarks {
     const cx = 568, cz = -515; this.add([[box(.2, 5.2, .2), '#e9e6de', mat4(0, 2.6, 0)], [box(2.4, .2, .2), '#e9e6de', mat4(0, 3.9, 0)]], cx, this.g(cx, cz), cz, .28); // the outdoor cross seen through the altar window
   }
   art() {
+    // Learning Centre: round roof lights and the entrance canopy on dark green columns
+    { const L = [], y = this.w.roofAt(44, 28); for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const x = 26 + i * 8.6 + j * -5, z = 4 + i * 10.4 + j * 6; if (Math.abs(this.w.roofAt(x, z) - y) < .3) L.push([cyl(1.5, 1.9, 1.5, 18), '#d9d7d0', mat4(x, y + .7, z)], [cyl(1.35, 1.35, .1, 18), '#a9c6cf', mat4(x, y + 1.5, z)]); } this.add(L);
+      const g = this.g(47, 62), C = [[box(15, .35, 5), '#e4e1d8', mat4(0, 3.5, 0)]]; for (let i = 0; i < 6; i++) C.push([cyl(.16, .16, 3.4, 10), '#2f4a40', mat4(-6.6 + i * 2.64, 1.7, 1.9)]); this.add(C, 41, g, 58, -.42); }
     // Jämerän silmä: a granite slab with an eye; Resinahka: the old rail trolley; plus simple plinths for other mapped works
-    const sh = new THREE.Shape([[-1.1, 0], [-1, 2.6], [-.75, 3.9], [.2, 4.2], [1, 3.8], [1.15, 1.5], [1.2, 0]].map(a => new THREE.Vector2(...a))), h = new THREE.Path(); h.absellipse(.05, 2.3, .42, .95, 0, Math.PI * 2); sh.holes.push(h);
-    this.add([[new THREE.ExtrudeGeometry(sh, { depth: .55, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 1 }), '#94776c']], 509, this.g(509, -316) - .1, -316, -.43);
+    const sh = new THREE.Shape([[-1.1, 0], [-1, 2.6], [-.75, 3.9], [.2, 4.2], [1, 3.8], [1.15, 1.5], [1.2, 0]].map(a => new THREE.Vector2(...a))), h = new THREE.Path(); h.moveTo(-.55, 1.35); [[-.62, 2.6], [-.5, 3.45], [.1, 3.6], [.5, 3.4], [.45, 2.2], [.2, 1.35], [-.15, 1.1]].forEach(a => h.lineTo(...a)); h.closePath(); sh.holes.push(h);
+    this.add([[new THREE.ExtrudeGeometry(sh, { depth: .55, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 1 }), '#a98379']], 509, this.g(509, -316) - .1, -316, -.43);
     this.add([[box(2.6, .16, 1.5), '#a4835a', mat4(0, .85, 0)], ...[[-.85, .75], [.85, .75], [-.85, -.75], [.85, -.75]].map(([a, b]) => [cyl(.36, .36, .1, 14), '#4a554c', rot(a, .45, b, Math.PI / 2, 0, 0)]), [box(.1, 1.2, .1), '#2e3a46', rot(-.3, 1.4, 0, 0, 0, .3)], [box(.1, 1.2, .1), '#2e3a46', rot(.3, 1.4, 0, 0, 0, -.3)], [box(2.3, .1, .1), '#3a4a58', rot(0, 1.95, 0, 0, 0, .12)], [box(5, .1, .08), '#5a4a40', mat4(0, .08, .7)], [box(5, .1, .08), '#5a4a40', mat4(0, .08, -.7)]], 529, this.g(529, -328), -328, .5);
     for (const [x, z, c] of [[270, 117, '#7d6a4f'], [51, -217, '#6a7078'], [363, -84, '#a33e2c'], [107, -530, '#5b6f7a'], [600, -570, '#a99a86'], [181, 551, '#77828a']]) this.add([[box(1.1, .5, 1.1), '#8d8984', mat4(0, .25, 0)], [new THREE.TorusKnotGeometry(.5, .14, 40, 6, 2, 3), c, mat4(0, 1.5, 0)]], x, this.g(x, z), z);
   }
   metro() {
-    for (const [x, z] of [[-345, -10], [-30, 40]]) { const t = textTex('M', { w: 128, h: 128, bg: '#ff6319', font: '800 100px "Schibsted Grotesk", sans-serif' }), y = this.g(x, z); this.add([[cyl(.08, .1, 4.4, 6), '#33373a', mat4(0, 2.2, 0)]], x, y, z); const s = new THREE.Mesh(box(1.1, 1.1, .18), new THREE.MeshBasicMaterial({ map: t })); s.position.set(x, y + 4.4, z); s.rotation.y = .6; this.s.add(s); this.spin.push(s); }
+    for (const [x, z] of [[-345, -10], [-30, 40]]) { const t = textTex('M', { w: 128, h: 128, bg: '#d8202a', font: '800 100px "Schibsted Grotesk", sans-serif' }), y = this.g(x, z); this.add([[cyl(.08, .1, 4.4, 6), '#33373a', mat4(0, 2.2, 0)]], x, y, z); const s = new THREE.Mesh(box(1.1, 1.1, .18), new THREE.MeshBasicMaterial({ map: t })); s.position.set(x, y + 4.4, z); s.rotation.y = .6; this.s.add(s); this.spin.push(s); }
   }
   trams() { // Raide-Jokeri light rail, line 15, running on its mapped track
     const p = pairs(this.w.d.tram), D = [0]; for (let i = 1; i < p.length; i++) D.push(D[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); this.tp = p; this.tD = D;

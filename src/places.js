@@ -26,6 +26,10 @@ export const LABS = [
   ['design', 'Design studio and overalls', 'Väre', -52, -62, 'Väre studio'],
   ['sound', 'Anechoic chamber Lampio', 'Aalto-yliopisto A Grid', 200, -396, 'Acoustics'],
   ['sauna', 'Rantasauna', 'Rantasauna', 699, -357, 'Sauna'],
+  ['books', 'Inside the Learning Centre', 'Aalto-yliopisto Harald Herlin -oppimiskeskus', 36, 66, 'Library'],
+  ['hall', 'Inside Dipoli', 'Dipoli', 262, 22, 'Dipoli'],
+  ['guild', 'Guild room', 7244238, -180, -255, 'Kiltahuone'],
+  ['sitsit', 'Sitsit at Smökki', 'Servin mökki', 540, -386, 'Sitsit'],
 ];
 export const EVENT_TEXT = {
   kyykka: ['Kyykkä season', 'Teams in overalls practise throwing bats at wooden skittles in the snow. The academic world championships are in Hervanta, Tampere, in February.', 'Play kyykkä', 'kyykka'],
