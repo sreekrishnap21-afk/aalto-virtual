@@ -77,7 +77,7 @@ To correct a building's colour, facade style or height, edit the `OV` table in `
 
 ## Sources
 
-- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. `data/osm_raw.json` and `data/campus.json` are derived databases and stay under ODbL.
+- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. `data/osm_raw.json`, `data/campus.json`, `data/far*.json` and `data/detail*.json` are derived databases and stay under ODbL.
 - Terrain: Mapzen terrain tiles on AWS; ArcticDEM. DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736.
 - Temperatures: [Open-Meteo](https://open-meteo.com/) historical archive (CC BY 4.0), ERA5, daily 1996–2025.
 - Traditions and guild colours: [TEK](https://www.tek.fi/en/services-and-benefits/students/teekkari/teekkari-cities/espoo), [AYY](https://www.ayy.fi/en/otatarha-grand-prix), [Aalto Wappu 2026](https://www.aalto.fi/en/events/wappu-2026).
