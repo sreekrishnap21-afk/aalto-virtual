@@ -18,7 +18,8 @@ Explore Aalto University's Otaniemi campus in the browser as a flying squirrel (
 2. **Go inside.** Red map dots are labs, the sauna and games. Press E at the door.
 3. **Change the season.** Drag the year at the bottom; red dots are festivals.
 4. **Follow a walk.** Press Walks for one of four guided routes, or pick a place on the map and choose Walk there.
-5. **Earn your cap.** Collect 12 points, then stand at Amfi on 30 April.
+5. **Find something to do.** Press Activities to see what is in season.
+6. **Earn your cap.** Collect 12 points, then stand at Amfi on 30 April.
 
 WASD moves, dragging looks, 1/2/3 switch between walking, gliding and cycling, Space jumps, M opens the map. Full controls are under **How to play** on the start screen.
 
@@ -31,6 +32,10 @@ There is no build step. Serve the folder over HTTP and open it:
 three.js 0.187.0 loads from jsDelivr through the import map in `index.html`.
 
 To host on GitHub Pages: push this folder to a repository, then Settings → Pages → Source → GitHub Actions. The included workflow deploys every push to `main`.
+
+## Reporting mistakes
+
+Press **Report a fix** in the game, standing where something looks wrong. It opens a draft issue here with a link back to the same view.
 
 ## Accessibility
 
@@ -50,6 +55,7 @@ Everything works from the keyboard: WASD or arrow keys move, Q and R turn the vi
 | `src/walks.js` | Route finding and the four guided walks |
 | `src/weather.js`, `src/ambient.js` | Weather and synthesised sound |
 | `src/life.js` | What students say, and the hidden pranks |
+| `src/activities.js` | Otasuunnistus, magazine sale, sailing, birdwatching, satellite pass, quiz |
 | `src/games.js` | Kyykkä and Otatarhan ajot |
 | `src/squirrel.js`, `src/people.js` | Player and students |
 | `src/ui.js`, `src/main.js` | Interface, movement, camera, game loop |
@@ -67,7 +73,7 @@ To correct a building's colour, facade style or height, edit the `OV` table in `
 - **Estimated:** heights where OpenStreetMap has none, all facades and colours, and forest trees between mapped ones.
 - **Modelled:** snow depth and ice, using a simple degree-day model on 30-year average temperatures. Do not use it to judge real ice.
 - **From photos, simplified:** facades of Väre, the School of Business, A Bloc, Marsio, Kide and the Learning Centre. Which volume is brick and which is printed glass is partly a guess.
-- **Invented:** what students say, the pranks, the sitsit tune, the daily weather sequence, interiors, the kyykkä court location, the race lap, the bonfire raft, the crowd.
+- **Invented:** the checkpoint tasks, magazine jokes, sailing course and wind, the antenna's roof, what students say, the pranks, the sitsit tune, the daily weather sequence, interiors, the kyykkä court location, the race lap, the bonfire raft, the crowd.
 
 ## Sources
 
@@ -78,6 +84,7 @@ To correct a building's colour, facade style or height, edit the `OV` table in `
 - Labs: [Low Temperature Laboratory records](https://www.aalto.fi/en/otanano/record-low-temperatures), [VTT and IQM 50-qubit computer](https://iqm.tech/press-releases/vtt-and-iqm-launch-first-50-qubit-quantum-computer-developed-in-europe/), [Aalto Ice and Wave Tank](https://www.aalto.fi/en/research-and-learning-infrastructures/aalto-ice-and-wave-tank), [Aalto Acoustics Lab](https://www.aalto.fi/en/aalto-acoustics-lab/aalto-acoustics-lab-facilities), [Ioncell](https://aalto.fi/en/news/from-birch-to-poppies-how-the-fabric-was-created-for-marimekkos-unique-shirt-dress).
 
 - Architecture: [Aalto campus architecture](https://www.aalto.fi/en/campus/architecture-on-aalto-universitys-campus), [Väre on ArchDaily](https://www.archdaily.com/904491/aalto-university-vare-building-verstas-architects), [Marsio](https://aalto.fi/en/marsio/the-architecture-of-the-marsio-building-completes-the-campus-centre). Photos were looked at for reference; none are included.
+- Activities: [Otasuunnistus](https://www.ayy.fi/en/otasuunnistukset-2019), [Wappu magazines](https://www.ayy.fi/en/student-life/wappu-magazines), [dinghy sailing](https://trip.ayy.fi/wordpress/?page_id=44), [Laajalahti birds](https://classic.nationalparks.fi/laajalahti/natureandsights), [Aalto ground station](https://www.aalto.fi/en/spacecraft/for-radio-amateurs), [Aalto-1](https://www.aalto.fi/en/spacecraft/aalto-1-the-finnish-student-satellite-project).
 - Sitsit: [Aalto student ambassadors](https://blogs.aalto.fi/studentambassadors/?p=751), [TKY museum](https://museo-tky.pages.dev/en/student-life/teekkari_culture/music/song_traditions/index.html).
 
 Inspired by [Caltech Explorer](https://github.com/Robertboy18/caltech-explorer). That repository had no licence file when this was written, so none of its code or assets are used here.

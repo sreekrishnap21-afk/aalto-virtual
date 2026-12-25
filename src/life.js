@@ -20,6 +20,6 @@ export class Life {
       { id: 'gnomes', n: 'Gnome guild', d: 'Twelve garden gnomes in formation, facing the cleanroom. They have applied for membership.', x: -470, z: 62, r: 5, m: add(gn, -470, w.ground(-470, 62), 62, Math.PI) },
       { id: 'wardrobe', n: 'The wardrobe in the woods', d: 'You open the door. Behind it: more woods.', x: 552, z: -505, r: 4.5, m: add([[box(1.5, 2.3, .7), '#6d4526', mat4(0, 1.15, 0)], [box(.7, 2, .05), '#7f5230', mat4(-.36, 1.15, .37)], [box(.7, 2, .05), '#7f5230', rot(.7, 1.15, .66, 0, -1, 0)], [box(.62, 1.9, .06), '#1d2a1c', mat4(.36, 1.15, .34)], [box(1.7, .12, .85), '#5a3820', mat4(0, 2.35, 0)]], 552, w.ground(552, -505), -505, .4) }];
   }
-  jayna() { const p = this.app.p; for (const j of this.j) if (!this.app.save.done['j:' + j.id] && Math.hypot(j.x - p.x, j.z - p.z) < j.r && (!j.roof || p.y > j.m.position.y - 1.5)) return j; return null; }
+  jayna() { if (this.app.game) return null; const p = this.app.p; for (const j of this.j) if (!this.app.save.done['j:' + j.id] && Math.hypot(j.x - p.x, j.z - p.z) < j.r && (!j.roof || p.y > j.m.position.y - 1.5)) return j; return null; }
   found(j) { const A = this.app; A.award('j:' + j.id, 1, 'Jäynä found'); const n = this.j.filter(k => A.save.done['j:' + k.id]).length; A.ui.panel(j.n, `<p>${j.d}</p><p>Jäynä ${n} of ${this.j.length}. A jäynä is a clever, harmless prank meant to amuse everyone, including its target.</p><p class="src">Jäynä culture: TEK. This one is invented.</p>`, [['Close', () => A.ui.close()]]); }
 }
