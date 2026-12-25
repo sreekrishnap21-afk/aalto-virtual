@@ -1,0 +1,13 @@
+{
+  "name": "otaniemi-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Unofficial 3D simulator of Aalto University's Otaniemi campus",
+  "scripts": {
+    "start": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "three": "0.187.0"
+  }
+}

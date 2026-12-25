@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Otaniemi Explorer</title>
+<meta name="claude:search" content="Otaniemi Explorer is a 3D campus simulator of Aalto University's Otaniemi campus in Espoo, Finland. You play a flying squirrel in student overalls and walk, cycle or glide around real building footprints. A year slider changes the seasons from 30 years of temperatures. It has Wappu, Otatarhan ajot, kyykkä, a sauna and labs for cryogenics, quantum, ice, acoustics and design. Unofficial fan game, inspired by Caltech Explorer.">
+<meta name="description" content="Explore Aalto University's Otaniemi campus in 3D through all four seasons, from Wappu to the frozen bay. An unofficial fan game.">
+<meta property="og:title" content="Otaniemi Explorer"><meta property="og:description" content="A 3D campus game with seasons, Wappu and Aalto's labs."><meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap">
+<style>
+/* Teekkari cap palette: white crown, black velvet, technical red */
+:root{color-scheme:light;--w:#fbfaf7;--k:#141415;--r:#c4161c;--m:#5d5c59;--l:#dedbd4}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#1b1f26;color:var(--k);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;min-height:44px;border-radius:10px;padding:0 16px;background:var(--k);color:var(--w);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--r);outline-offset:2px}button:hover{background:#333}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.card{background:var(--w);border-radius:14px;box-shadow:0 6px 24px #0003}
+</style></head><body>
+<canvas id="c" role="img" aria-label="3D view of Otaniemi campus. A text guide to every place is linked on the start screen and in Help."></canvas>
+
+<style>
+#intro{position:fixed;inset:0;display:flex;align-items:flex-end;padding:clamp(20px,5vw,64px);color:#fff;background:linear-gradient(#0000 25%,#0009);z-index:9}
+#intro div{max-width:620px}#intro h1{font-size:clamp(40px,7vw,76px);line-height:.98;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+#intro p{margin:0 0 18px;font-size:18px;max-width:46ch}#intro small{display:block;margin-top:16px;font-size:14px;opacity:.86;max-width:60ch}#intro a{color:#fff}
+#go{background:var(--r);font-size:18px;min-height:54px;padding:0 28px}#go:hover{background:#a51016}#how{min-height:54px;padding:0 24px;font-size:18px;background:#fbfaf7;color:#141415}#how:hover{background:#fff}#how:disabled{opacity:.5}#go:disabled{background:#0007;cursor:default}
+</style>
+<div id="intro"><div><h1>Otaniemi Explorer</h1><p>Be a flying squirrel in student overalls. Collect fuksi points around Aalto’s campus, then earn your cap at Wappu.</p><button id="go" disabled>Loading campus…</button> <button id="how" disabled>How to play</button><small>An unofficial fan game, not made by Aalto University or AYY. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. <a href="guide.html">Read the text guide</a> if you can’t use the 3D view. Inspired by <a href="https://github.com/Robertboy18/caltech-explorer">Caltech Explorer</a>.</small></div></div>
+
+<style>
+#hud>*{position:fixed;z-index:3}
+#pts{left:16px;top:16px;display:flex;gap:10px;align-items:center;padding:10px 14px;min-height:44px;background:var(--w);color:var(--k)}#pts:hover{background:#fff}#pts b{font-size:22px;line-height:1}#pts i{display:block;width:84px;height:6px;border-radius:3px;background:var(--l);overflow:hidden}#pts u{display:block;height:100%;background:var(--r);width:0}
+#mini{right:16px;top:16px;width:148px;height:148px;border-radius:50%;border:4px solid var(--w);box-shadow:0 6px 24px #0003;cursor:pointer;background:#cdd}
+#tools{right:16px;top:176px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}#tools button{padding:0 14px;background:var(--w);color:var(--k);box-shadow:0 3px 12px #0002}#tools button:hover{background:#fff}
+#modes{left:16px;bottom:16px;display:flex;gap:4px;padding:4px}#modes button{background:none;color:var(--k);padding:0 14px}#modes button.on{background:var(--k);color:var(--w)}
+#year{left:50%;bottom:16px;transform:translateX(-50%);width:min(700px,calc(100vw - 600px));padding:10px 14px 8px}
+#ylab{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}#ylab b{font-size:20px;letter-spacing:-.01em}#ylab span{color:var(--m);font-size:14px;margin-right:auto}#run{min-height:30px;padding:0 10px;font-size:14px;border-radius:7px}
+#yc{display:block;width:100%;height:74px;touch-action:none;cursor:ew-resize;margin-top:4px}
+#hr{display:flex;gap:10px;align-items:center;font-size:14px}#hr input{flex:1;accent-color:var(--r);height:28px;margin:0}#hr b{width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+#act{left:50%;top:62%;transform:translateX(-50%);background:var(--k);box-shadow:0 6px 24px #0005;white-space:nowrap}#act kbd{font:inherit;background:var(--w);color:var(--k);border-radius:5px;padding:1px 8px;margin-right:8px}
+#hint,#score{left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:calc(100vw - 32px)}#hint{top:84px;width:max-content;background:#141415d9;color:#fff;border-radius:10px;padding:8px 16px}#score{top:16px;padding:8px 18px;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+#pow{left:50%;top:70%;transform:translateX(-50%);width:240px;height:16px;border-radius:8px;background:#141415;border:3px solid var(--w);overflow:hidden}#pow i{display:block;height:100%;background:var(--r)}
+#toast{left:50%;top:138px;transform:translateX(-50%);padding:12px 20px;font-weight:700;background:var(--r);color:#fff;border-radius:12px;transition:opacity .3s;pointer-events:none;text-align:center}
+#stick{left:20px;bottom:90px;width:116px;height:116px;border-radius:50%;background:#fff4;border:2px solid #fff9;touch-action:none}#stick i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:var(--w)}
+#jump{right:20px;bottom:100px;width:76px;height:76px;border-radius:50%;padding:0}
+@media(max-width:1000px){#year{width:auto;left:16px;right:16px;transform:none;bottom:76px}#modes{bottom:12px}}
+@media(max-width:1000px) and (pointer:coarse){#year{bottom:auto;top:auto;bottom:12px;left:12px;right:12px}#modes{bottom:auto;top:72px;left:12px;flex-direction:column}#stick{bottom:190px}#jump{bottom:200px}#mini{width:104px;height:104px}#tools{top:130px}#act{top:54%}}
+@media(max-height:560px){#yc{height:44px}#hr{display:none}#stick{bottom:120px}#jump{bottom:120px}}
+</style>
+<div id="hud" hidden>
+<button id="pts" class="card" aria-label="Fuksi points"><b id="pn">0</b><span>fuksi points<i><u id="pb"></u></i></span></button>
+<canvas id="mini" width="296" height="296" role="button" tabindex="0" aria-label="Open the campus map"></canvas>
+<div id="tools"><button id="bmap">Map</button><button id="bphoto">Photo view</button><button id="bhelp">Help</button></div>
+<div id="modes" class="card" role="group" aria-label="How to travel"><button data-m="walk" class="on">Walk</button><button data-m="fly">Glide</button><button data-m="bike" id="mb">Bike</button></div>
+<div id="year" class="card"><div id="ylab"><b id="yd"></b><span id="yt"></span><button id="run">Run the year</button></div><canvas id="yc" role="slider" tabindex="0" aria-label="Day of the year" aria-valuemin="1" aria-valuemax="366"></canvas><label id="hr">Time<input id="hour" type="range" min="0" max="23.9" step="0.1"><b id="hl"></b></label></div>
+<button id="act" hidden></button><div id="hint" role="status" hidden></div><div id="score" class="card" hidden></div><div id="pow" hidden><i></i></div><div id="toast" style="opacity:0" role="status"></div>
+<div id="stick" hidden><i></i></div><button id="jump" hidden>Up</button></div>
+
+<style>
+#panel ol{margin:0 0 14px;padding-left:22px}#panel ol li{display:list-item;border:0;padding:0 0 8px}#panel li b,#panel ol b{color:inherit;margin:0}#panel ul b{margin-left:auto;color:var(--r)}#panel h3{font-size:18px;margin:16px 0 8px}#panel{position:fixed;z-index:10;right:16px;top:50%;transform:translateY(-50%);width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:20px 22px;user-select:text}
+#panel h2:focus{outline:none}#panel h2,#map h2{margin:0 44px 8px 0;font-size:26px;line-height:1.1;letter-spacing:-.015em}#panel p{margin:0 0 12px}.src{color:var(--m);font-size:14px}.q{font-weight:700}
+#pact{display:flex;flex-wrap:wrap;gap:8px}#pact button{flex:1 1 auto}.x{position:absolute;z-index:1;right:12px;top:12px;width:44px;padding:0;background:var(--w);color:var(--k);font-size:24px}.x:hover{background:var(--l)}
+.therm b{font-size:44px;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}.therm i{display:block;height:10px;border-radius:5px;background:var(--l);overflow:hidden;margin:4px 0 14px}.therm u{display:block;height:100%;background:var(--r)}
+.circ{font-weight:700;font-size:18px}.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:130px;margin-bottom:14px}.bars div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;height:100%}.bars i{background:var(--r);border-radius:4px 4px 0 0;min-height:2px}.bars span{font-size:14px;color:var(--m)}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.sw button{background:none;color:var(--k);text-align:left;font-weight:400;font-size:14px;padding:4px 8px;display:flex;gap:8px;align-items:center;line-height:1.15}.sw button:hover,.sw .on{background:var(--l)}.sw i{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid #0004}
+#panel ul{margin:0 0 12px;padding:0;list-style:none}#panel li{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--l)}#panel li.no{color:var(--m)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px}dt{font-weight:700}dd{margin:0}
+#map{position:fixed;inset:16px;z-index:7;display:grid;grid-template-columns:1fr 300px;overflow:hidden}#mw{position:relative;overflow:hidden;background:#a9c8da;touch-action:none}#mc{position:absolute;left:0;top:0;transform-origin:0 0;cursor:grab}#ms{padding:18px;display:flex;flex-direction:column;gap:10px;overflow:hidden}#ms input{border:2px solid var(--k);border-radius:10px;height:46px;flex:none;padding:0 12px;background:#fff;width:100%}#ml{overflow:auto;display:flex;flex-direction:column}#ml button{background:none;color:var(--k);text-align:left;padding:8px;font-weight:600;border-radius:8px;line-height:1.2;flex:none}#ml button:hover{background:var(--l)}#ml small{display:block;font-weight:400;color:var(--m);font-size:14px}
+@media(max-width:760px){#map{inset:8px;grid-template-columns:1fr;grid-template-rows:1fr 42%}#panel{top:auto;bottom:12px;transform:none;left:12px;right:12px;width:auto;max-height:62dvh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<section id="panel" class="card" role="dialog" aria-labelledby="pt" hidden><button class="x" aria-label="Close">×</button><h2 id="pt" tabindex="-1"></h2><div id="pbody"></div><div id="pact"></div></section>
+<section id="map" class="card" role="dialog" hidden aria-label="Campus map"><div id="mw"><canvas id="mc" width="1800" height="1800"></canvas></div><div id="ms"><button class="x" aria-label="Close map">×</button><h2>Where to?</h2><input id="mq" type="search" placeholder="Search places and buildings" aria-label="Search places and buildings"><div id="ml"></div></div></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module" src="src/main.js"></script>
+</body></html>
